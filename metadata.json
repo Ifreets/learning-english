@@ -1,0 +1,7 @@
+{
+  "name": "English Roadmap - Trợ Lý Học Tiếng Anh",
+  "description": "Ứng dụng quản lý lộ trình tự học tiếng anh dành cho người mới bắt đầu hoặc người học lại, tích hợp AI hỗ trợ giải thích ngữ pháp và từ vựng.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
