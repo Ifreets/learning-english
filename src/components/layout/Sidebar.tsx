@@ -1,67 +1,75 @@
 import React from 'react';
-import { LayoutDashboard, Map, BookOpen, Clock, BarChart3, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Book, FolderOpen, History, Settings, LogOut, FileText } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { ViewType } from '../../types';
+import { useUserStore } from '../../stores/useUserStore';
 
 interface SidebarProps {
-    currentView: ViewType;
-    setView: (view: ViewType) => void;
+    currentView: string;
+    onViewChange: (view: any) => void;
     className?: string;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ currentView, setView, className }) => {
-    const menuItems: { id: ViewType; label: string; icon: React.ReactNode }[] = [
-        { id: 'Dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
-        { id: 'Planner', label: 'Roadmap', icon: <Map size={20} /> },
-        { id: 'Vocabulary', label: 'Vocabulary', icon: <BookOpen size={20} /> },
-        { id: 'Timer', label: 'Practice', icon: <Clock size={20} /> },
-        { id: 'History', label: 'Progress', icon: <BarChart3 size={20} /> },
+export const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange, className }) => {
+    const { user } = useUserStore();
+
+    const navItems = [
+        { id: 'Tracks', label: 'My Tracks', icon: LayoutDashboard },
+        { id: 'DailyLog', label: 'Daily Log', icon: FileText },
+        { id: 'Resources', label: 'Knowledge Bank', icon: FolderOpen },
+        { id: 'History', label: 'History', icon: History },
     ];
 
     return (
-        <aside className={cn("hidden md:flex flex-col w-64 h-screen bg-slate-900 text-slate-300 fixed left-0 top-0 border-r border-slate-800", className)}>
+        <div className={cn("flex flex-col h-full bg-card border-r border-border", className)}>
             <div className="p-6">
-                <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-                    <span className="bg-indigo-600 p-1 rounded-lg">🚀</span> Roadmapper
-                </h1>
-                <p className="text-xs text-slate-500 mt-2 uppercase tracking-wider">English Mastery</p>
-            </div>
-
-            <nav className="flex-1 px-4 space-y-2 mt-4">
-                {menuItems.map((item) => (
-                    <button
-                        key={item.id}
-                        onClick={() => setView(item.id)}
-                        className={cn(
-                            "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200",
-                            currentView === item.id
-                                ? "bg-indigo-600/10 text-indigo-400 font-medium shadow-sm border border-indigo-600/20"
-                                : "hover:bg-slate-800 hover:text-slate-100"
-                        )}
-                    >
-                        {item.icon}
-                        <span>{item.label}</span>
-                    </button>
-                ))}
-            </nav>
-
-            <div className="p-4 mt-auto border-t border-slate-800">
-                <button className="flex items-center gap-3 px-4 py-3 w-full text-slate-400 hover:text-white transition-colors">
-                    <Settings size={20} />
-                    <span>Settings</span>
-                </button>
-                <div className="flex items-center gap-3 px-4 py-3 mt-1">
-                    <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs text-white">
-                        DN
+                <div className="flex items-center gap-3 mb-8">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/20">
+                        L
                     </div>
-                    <div className="flex-1">
-                        <p className="text-sm font-medium text-white">Dev Nguyen</p>
-                        <p className="text-xs text-slate-500">Level 5</p>
+                    <div>
+                        <h1 className="font-bold text-lg tracking-tight">Learning OS</h1>
+                        <p className="text-xs text-muted-foreground">Personal Knowledge Base</p>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    <div className="space-y-1">
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3 mb-2">
+                            Menu
+                        </p>
+                        {navItems.map((item) => (
+                            <button
+                                key={item.id}
+                                onClick={() => onViewChange(item.id)}
+                                className={cn(
+                                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
+                                    currentView === item.id
+                                        ? "bg-primary/10 text-primary border border-primary/20 shadow-sm"
+                                        : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                                )}
+                            >
+                                <item.icon className={cn("w-4 h-4", currentView === item.id ? "text-primary" : "text-muted-foreground")} />
+                                {item.label}
+                            </button>
+                        ))}
                     </div>
                 </div>
             </div>
-        </aside>
+
+            <div className="mt-auto p-6 border-t border-border bg-secondary/20">
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-500 flex items-center justify-center text-white text-xs font-bold">
+                        {user?.name?.[0] || 'U'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{user?.name || 'User'}</p>
+                        <p className="text-xs text-muted-foreground truncate">Self-Learner</p>
+                    </div>
+                    <button className="text-muted-foreground hover:text-destructive transition-colors">
+                        <LogOut className="w-4 h-4" />
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 };
-
-export default Sidebar;

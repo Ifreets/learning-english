@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Track {
+  id          String     @id @default(uuid())
+  title       String
+  description String?
+  icon        String?
+  logs        DailyLog[]
+  resources   Resource[]
+  createdAt   DateTime   @default(now())
+}
+
+model DailyLog {
+  id        String   @id @default(uuid())
+  date      DateTime @default(now())
+  content   String
+  mood      String? 
+  duration  Int?
+  trackId   String?
+  track     Track?   @relation(fields: [trackId], references: [id])
+}
+
+model Resource {
+  id        String   @id @default(uuid())
+  type      String   // VOCAB, CODE, LINK, IDEA
+  content   String
+  note      String?
+  tags      String?
+  trackId   String?
+  track     Track?   @relation(fields: [trackId], references: [id])
+}
